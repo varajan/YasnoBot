@@ -162,7 +162,7 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
             _ => string.Empty
         };
 
-        await NotifyService.Notify(user.Id, nextMessage);
+        await NotifyService.NotifyWithoutButtons(user.Id, nextMessage);
 
         BotStateService.SetMaintenanceMode(nextStep);
     }
