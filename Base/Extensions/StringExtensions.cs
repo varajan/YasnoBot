@@ -133,6 +133,7 @@ public static class StringExtensions
     }
 
     public static bool IsValidIpAddress(this string ip) =>
+        ip.Split('.').Length == 4 &&
         IPAddress.TryParse(ip, out var address) &&
-           address.AddressFamily == AddressFamily.InterNetwork;
+        address.AddressFamily == AddressFamily.InterNetwork;
 }
