@@ -1,4 +1,5 @@
-﻿using Base.Extensions;
+﻿using Base.DTOs.Schedule;
+using Base.Extensions;
 using Base.Interfaces;
 using Microsoft.Data.Sqlite;
 using MoreLinq;
@@ -51,8 +52,13 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
             {
                 // Implement migration logic here if needed
 
-                Execute(@"
+                var status = Status.PowerOn;
+                var today = DateTime.Today;
+                var dateTime = new DateTime(today.Year, 1, 1).ToString("yyyy-MM-dd HH:mm:ss");
+
+                Execute(@$"
 BEGIN TRANSACTION;
+INSERT INTO History (DateTime, Status) VALUES ('{dateTime}', {(int)status});
 ALTER TABLE Users ADD COLUMN Name TEXT DEFAULT '';
 ALTER TABLE Users ADD COLUMN IsAdmin INTEGER DEFAULT 0;
 COMMIT;");

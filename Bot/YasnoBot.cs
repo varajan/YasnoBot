@@ -207,7 +207,7 @@ public class YasnoBot
                 return;
 
             case Terms.Users:
-                var users = UserRepository.GetAll().Select(u => $"• {u.Id} {u.Name} {(u.Notify ? Icons.BellOn : string.Empty)}");
+                var users = UserRepository.GetAll().Select(u => $"{(u.Notify ? Icons.BellOn : Icons.BellOff)} {u.Id} {u.Name}");
                 await NotifyService.Notify(user.Id, string.Join(Environment.NewLine, users));
                 return;
 
@@ -344,7 +344,7 @@ public class YasnoBot
                 var statisticsButtons = new List<List<string>>
                 {
                     new() { Terms.ThisWeek, Terms.PrevWeek },
-                    new() { Terms.ThisMonth, Terms.ThisMonth },
+                    new() { Terms.ThisMonth, Terms.PrevMonth },
                     new() { Terms.Yesterday, Terms.ThisYear },
                     new() { Terms.GoBack },
                 };
