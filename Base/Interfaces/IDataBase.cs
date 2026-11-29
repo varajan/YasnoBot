@@ -2,6 +2,7 @@
 
 public interface IDataBase
 {
+    string DbFile { get; }
     void Execute(string sql);
     string GetValue(string sql);
     IList<string> GetColumn(string sql);

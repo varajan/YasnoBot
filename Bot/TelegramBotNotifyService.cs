@@ -1,5 +1,6 @@
 ﻿using Base.Interfaces;
 using Telegram.Bot;
+using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 
@@ -7,6 +8,18 @@ namespace Bot;
 
 public class TelegramBotNotifyService(ITelegramBotClient bot) : INotifyService
 {
+    public async Task SendFile(long userId, string filePath)
+    {
+        var fileName = Path.GetFileName(filePath);
+        await using var stream = new FileStream(
+            filePath,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.ReadWrite | FileShare.Delete
+        );
+        await bot.SendDocument(chatId: userId, document: InputFile.FromStream(stream, fileName));
+    }
+
     public async Task NotifyWithoutButtons(long userId, string message)
     {
         await bot.SendMessage(userId, message, replyMarkup: new ReplyKeyboardRemove(), parseMode: ParseMode.Markdown);

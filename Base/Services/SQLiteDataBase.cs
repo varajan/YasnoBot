@@ -10,6 +10,8 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
     private static string DatabaseFileName => $"{AppDomain.CurrentDomain.BaseDirectory}/DB.db";
     private static string ConnectionString => $"Data Source={DatabaseFileName}; Cache=Shared";
 
+    public string DbFile => DatabaseFileName;
+
     private static SqliteConnection _connection;
     private SqliteConnection Connection
     {
@@ -51,25 +53,8 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
 
                 Execute(@"
 BEGIN TRANSACTION;
-
-CREATE TABLE Users_Temp (ID Number PRIMARY KEY, Notify INTEGER);
-
-INSERT INTO Users_Temp (ID, Notify)
-SELECT ID, Notify FROM Users;
-
-DROP TABLE Users;
-CREATE TABLE Users (ID Number PRIMARY KEY, Name TEXT, Notify INTEGER, IsAdmin INTEGER);
-
-INSERT INTO Users (ID, Name, Notify, IsAdmin)
-SELECT
-    ID,
-    '',
-    Notify,
-    CASE WHEN ID = (SELECT ID FROM Users_Temp ORDER BY rowid LIMIT 1)
-         THEN 1 ELSE 0 END
-FROM Users_Temp;
-DROP TABLE Users_Temp;
-
+ALTER TABLE Users ADD COLUMN Name TEXT DEFAULT '';
+ALTER TABLE Users ADD COLUMN IsAdmin INTEGER DEFAULT 0;
 COMMIT;");
             }
 

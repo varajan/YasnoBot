@@ -14,6 +14,7 @@ namespace Bot;
 public class YasnoBot
 {
     private static ILogger Logger => ServicesProvider.Get<ILogger>();
+    private static IDataBase SQLiteDataBase => ServicesProvider.Get<IDataBase>();
     private static IUserRepository UserRepository => ServicesProvider.Get<IUserRepository>();
     private static INotifyService NotifyService => ServicesProvider.Get<INotifyService>();
     private static IScheduleService ScheduleService => ServicesProvider.Get<IScheduleService>();
@@ -102,23 +103,37 @@ public class YasnoBot
 
         try
         {
-            var usersCount = UserRepository.GetAll().Count;
             var user = UserRepository.Get(message.Chat.Id);
             if (user is null)
             {
                 user = new UserDto
                 {
                     Id = message.Chat.Id,
+                    Name = $"{message.Chat.FirstName} {message.Chat.LastName}",
                     Notify = true,
-                    IsAdmin = usersCount == 0 // First user to interact with the bot becomes admin
+                    IsAdmin = false
                 };
+                UserRepository.Save(user);
+            }
+
+            var noAdmins = UserRepository.GetAll().All(u => u.IsAdmin == false);
+
+            if (noAdmins)
+            {
+                user.IsAdmin = true;
+                UserRepository.Save(user);
+            }
+
+            if (string.IsNullOrEmpty(user.Name))
+            {
+                user.Name = $"{message.Chat.FirstName} {message.Chat.LastName}";
                 UserRepository.Save(user);
             }
 
             await SetupBot.HandleSetupBot(user, message.Text.Trim());
             if (SetupBot.IsInSetupMode) return;
 
-            var adminCommands = new List<string> { Terms.Settings, Terms.Logs, Terms.Update, Terms.City, Terms.Street, Terms.House, Terms.Dsos, Terms.IPs };
+            var adminCommands = new List<string> { Terms.Settings, Terms.DB, Terms.Users, Terms.Logs, Terms.Update, Terms.City, Terms.Street, Terms.House, Terms.Dsos, Terms.IPs };
 
             if (adminCommands.Contains(message.Text))
             {
@@ -172,6 +187,16 @@ public class YasnoBot
 
             case Terms.Logs:
                 await NotifyService.Notify(user.Id, Logger.TopLogs);
+                await NotifyService.SendFile(user.Id, Logger.TodayLog);
+                return;
+
+            case Terms.DB:
+                await NotifyService.SendFile(user.Id, SQLiteDataBase.DbFile);
+                return;
+
+            case Terms.Users:
+                var users = UserRepository.GetAll().Select(u => $"• {u.Id} {u.Name} {(u.Notify ? Icons.BellOn : string.Empty)}");
+                await NotifyService.Notify(user.Id, string.Join(Environment.NewLine, users));
                 return;
 
             case Terms.Update:
@@ -255,11 +280,12 @@ public class YasnoBot
             {
                 new() { turnNotificationBtn },
                 new() { Terms.CurrentStatus },
-                new() { Terms.Today, Terms.Tomorrow },
+                new() { Terms.Today, Terms.Tomorrow, Terms.Statistics },
             };
         if (user.IsAdmin)
         {
-            buttons.Add([Terms.Settings, Terms.Logs]);
+            buttons.Add([Terms.Settings, Terms.DB]);
+            buttons.Add([Terms.Logs, Terms.Users]);
         }
 
         await NotifyService.NotifyWithButtons(user.Id, replyMessage, buttons);

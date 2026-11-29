@@ -4,6 +4,9 @@ public class Terms
 {
     public const string Done = $"{Icons.Ok} Готово";
     public const string Logs = $"{Icons.Logs} Логи";
+    public const string Users = $"{Icons.Users} Користувачі";
+    public const string DB = $"{Icons.DB} База даних";
+
     public const string Settings = $"{Icons.Gear} Налаштування";
     public const string AccessDenied = $"{Icons.Warning} Доступ заборонено";
     public const string Update = $"{Icons.Gear} Оновити";
@@ -25,6 +28,7 @@ public class Terms
     public const string CurrentStatus = $"{Icons.Chart} Поточний статус";
     public const string Today = $"{Icons.Calendar} Сьогодні";
     public const string Tomorrow = $"{Icons.Calendar} Завтра";
+    public const string Statistics = $"{Icons.Calendar} Статистика";
 
     public const string NoScheduleAvailable = "Розклад відсутній";
     public const string ExpectedAt = "Очікувалось о ";
@@ -74,6 +78,9 @@ public class Icons
     public const string Calendar = "📅";
     public const string Gear = "⚙";
     public const string Logs = "📝";
+    public const string Users = "👨‍👨‍👧‍👦";
+    public const string DB = "📝";
+
     public const string Arrow = "👈";
     public const string Warning = "⚠";
     public const string Back = "⬅";
