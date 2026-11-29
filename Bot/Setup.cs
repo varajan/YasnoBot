@@ -11,12 +11,25 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
 {
     private const int WaitTimeout = 1;
 
+    private const string SetupAsk = "ASK";
     private const string SetupWelcome = "Welcome";
-    private const string SetupCity = "ASK" + Terms.City;
-    private const string SetupDsos = "ASK" + Terms.Dsos;
-    private const string SetupStreet = "ASK" + Terms.Street;
-    private const string SetupHouse = "ASK" + Terms.House;
-    private const string SetupIPs = "ASK" + Terms.IPs;
+    private const string SetupCity = SetupAsk + Terms.City;
+    private const string SetupDsos = SetupAsk + Terms.Dsos;
+    private const string SetupStreet = SetupAsk + Terms.Street;
+    private const string SetupHouse = SetupAsk + Terms.House;
+    private const string SetupIPs = SetupAsk + Terms.IPs;
+
+    public bool IsInSetupMode
+    {
+        get
+        {
+            var maintenanceMode = BotStateService.GetMaintenanceMode();
+
+            return
+                maintenanceMode.StartsWith(Setup.SetupWelcome) ||
+                maintenanceMode.StartsWith(Setup.SetupAsk);
+        }
+    }
 
     public async Task HandleSetupBot(UserDto user, string message)
     {

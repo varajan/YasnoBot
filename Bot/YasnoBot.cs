@@ -97,7 +97,7 @@ public class YasnoBot
             return;
 
         Logger.Log($"{message.Chat.Id} - {message.Chat.Username} - {message.Text}");
-        Console.WriteLine($"Received a message from {message.From?.Username}: {messageText}");
+        Console.WriteLine($"Received a message from {message.From?.Id}@{message.From?.Username}: {messageText}");
         await bot.SendChatAction(message.Chat.Id, ChatAction.Typing, cancellationToken: token);
 
         try
@@ -116,6 +116,7 @@ public class YasnoBot
             }
 
             await SetupBot.HandleSetupBot(user, message.Text.Trim());
+            if (SetupBot.IsInSetupMode) return;
 
             var adminCommands = new List<string> { Terms.Settings, Terms.Logs, Terms.Update, Terms.City, Terms.Street, Terms.House, Terms.Dsos, Terms.IPs };
 
@@ -124,7 +125,7 @@ public class YasnoBot
                 await HandleAdminCommand(user, message.Text);
                 return;
             }
-            else if (user.IsAdmin && !string.IsNullOrEmpty(BotStateService.GetMaintenanceMode()))
+            else if (user.IsAdmin && !IsInMaintenanceMode)
             {
                 await HandleMaintenanceMessage(user, message.Text);
                 return;
@@ -139,6 +140,15 @@ public class YasnoBot
         {
             Console.WriteLine(e);
             Logger.Log(e);
+        }
+    }
+
+    public static bool IsInMaintenanceMode
+    {
+        get
+        {
+            var maintenanceMode = BotStateService.GetMaintenanceMode();
+            return string.IsNullOrEmpty(maintenanceMode);
         }
     }
 

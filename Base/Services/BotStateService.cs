@@ -37,6 +37,6 @@ public class BotStateService(IDataBase dataBase) : IBotStateService
     public void SetMaintenanceMode(string value) =>
         dataBase.Execute($"INSERT OR REPLACE INTO Data (Key, Value) VALUES ('MaintenanceMode', '{value}')");
 
-    public string GetMaintenanceMode() => dataBase.GetValue($"SELECT Value FROM Data WHERE Key = 'MaintenanceMode'");
+    public string GetMaintenanceMode() => dataBase.GetColumn($"SELECT Value FROM Data WHERE Key = 'MaintenanceMode'")?.FirstOrDefault() ?? string.Empty;
 
 }
