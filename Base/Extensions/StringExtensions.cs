@@ -1,4 +1,6 @@
 ﻿using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Text.RegularExpressions;
 
 namespace Base.Extensions;
@@ -32,10 +34,6 @@ public static class StringExtensions
     }
 
     public static string ReplaceWhitespaces(this string line) => new Regex(@"\s+").Replace(line, string.Empty);
-
-    public static int AsCurrency(this string value) => value.Replace("$", "").Replace(",", "").ReplaceWhitespaces().ToInt();
-    public static string AsCurrency(this long value) => (value >= 0 ? "$" : "-$") + Math.Abs(value).ToString("n0", CultureInfo.InvariantCulture);
-    public static string AsCurrency(this int value) => (value >= 0 ? "$" : "-$") + Math.Abs(value).ToString("n0", CultureInfo.InvariantCulture);
 
     public static string SubStringTo(this string line, string to) => line.Contains(to) ? line.Split(to).First() : line;
 
@@ -116,17 +114,8 @@ public static class StringExtensions
 
     public static string AsString(this DateTime dateTime, string format = "yyyy.MM.dd HH:mm") => dateTime.ToString(format, CultureInfo.InvariantCulture);
 
-    public static int GetApartmentsCount(this string title)
-    {
-        int result = 1;
-
-        if (title.ToLower().Contains("plex"))
-        {
-            result = title.ToLower().Replace("-plex", "").Replace("*", "").Split("x")
-                .Select(x => x.ToInt())
-                .Aggregate((x, r) => x * r);
-        }
-
-        return result;
-    }
+    public static bool IsValidIpAddress(this string ip) =>
+        ip.Split('.').Length == 4 &&
+        IPAddress.TryParse(ip, out var address) &&
+        address.AddressFamily == AddressFamily.InterNetwork;
 }

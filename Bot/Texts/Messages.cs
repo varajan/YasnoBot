@@ -1,11 +1,18 @@
-﻿using Base.DTOs.Schedule;
+﻿using Base;
+using Base.DTOs.Schedule;
 using Base.Extensions;
 using Base.Interfaces;
 
-namespace Bot;
+namespace Bot.Texts;
 
 public class Messages(IHistoryService historyService, IScheduleService scheduleService)
 {
+    public string GetStatisticsMessage(double timeOn, double timeOff, string period)
+    {
+        var ratio = timeOn * 100 / (timeOn + timeOff);
+        return string.Format(Terms.StatisticsMessage, timeOn.FormatHours(), timeOff.FormatHours(), ratio, Environment.NewLine, period);
+    }
+
     public string GetVersionMessage()
     {
         var versionPath = Path.Combine(AppContext.BaseDirectory, "version.txt");
@@ -43,7 +50,7 @@ public class Messages(IHistoryService historyService, IScheduleService scheduleS
         var message = string.Empty;
         var onTime = TimeSpan.Zero;
         var offTime = TimeSpan.Zero;
-        
+
         foreach (var slot in schedule.Slots)
         {
             var arrow = today && now.IsBetween(slot.Start, slot.End) ? Icons.Arrow : string.Empty;
@@ -59,7 +66,7 @@ public class Messages(IHistoryService historyService, IScheduleService scheduleS
 
         message += $"\n{Icons.BatteryFull} {onTime:hh\\:mm}";
         message += $"\n{Icons.BatteryEmpty} {offTime:hh\\:mm}";
-     
+
         return message;
     }
 
@@ -70,12 +77,33 @@ public class Messages(IHistoryService historyService, IScheduleService scheduleS
         var currentSlot = schedule?.Today.Slots.LastOrDefault(s => s.Start < now) ??
                           schedule?.Tomorrow?.Slots.FirstOrDefault();
 
-        if (schedule?.Today.IsEmergence == true) return Terms.Unknown + Environment.NewLine + Terms.EmergencyBlackout;
+        if (schedule?.Today.IsEmergence == true) return Terms.AnyTime + Environment.NewLine + Terms.EmergencyBlackout;
 
         if (currentSlot is null) return Terms.Unknown;
 
         return currentState.Status == currentSlot.Status
             ? currentSlot.End.ToString("HH:mm")
             : Terms.ExpectedAt.ToLower() + currentSlot.Start.ToString("HH:mm");
+    }
+
+    public string SettingsMessage(ISettings settings)
+    {
+        if (settings is null || settings.Keys.Count == 0) return Terms.NoSettings;
+        var allSettings = new List<string>
+        {
+            GetSettingMessage(settings, Constants.CITY, Terms.City),
+            GetSettingMessage(settings, Constants.DSOS, Terms.Dsos),
+            GetSettingMessage(settings, Constants.STREET, Terms.Street),
+            GetSettingMessage(settings, Constants.HOUSE, Terms.House),
+            GetSettingMessage(settings, Constants.IPs, Terms.IPs)
+        };
+
+        return string.Join("\n", allSettings);
+    }
+
+    public string GetSettingMessage(ISettings settings, string key, string name)
+    {
+        var value = settings.Get(key);
+        return $"{name}: {(string.IsNullOrEmpty(value) ? Terms.NoDataAvailable : value)}";
     }
 }

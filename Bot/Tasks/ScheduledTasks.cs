@@ -1,10 +1,11 @@
 ﻿using Base.DTOs.Schedule;
 using Base.Extensions;
 using Base.Interfaces;
+using Bot.Texts;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
-namespace Bot;
+namespace Bot.Tasks;
 
 public class ScheduledTasks(
     ITelegramBotClient botClient,
@@ -171,8 +172,8 @@ public class ScheduledTasks(
 
             if (currentSchedule?.Tomorrow?.Date == newSchedule.Today?.Date)
             {
-                botStateService.MarkAsNotified(newSchedule.Today);
-                botStateService.MarkAsNotified(newSchedule.Tomorrow);
+                botStateService.MarkAsNotified(newSchedule?.Today ?? new object());
+                botStateService.MarkAsNotified(newSchedule?.Tomorrow ?? new object());
             }
         }
     }

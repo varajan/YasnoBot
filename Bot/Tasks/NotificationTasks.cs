@@ -1,7 +1,7 @@
 ﻿using Base.DTOs;
 using Base.Interfaces;
 
-namespace Bot;
+namespace Bot.Tasks;
 
 public abstract class NotificationTasks(ILogger logger, INotifyService notifyService, IUserRepository userRepository)
 {
@@ -13,6 +13,9 @@ public abstract class NotificationTasks(ILogger logger, INotifyService notifySer
         {
             try
             {
+                // don't spam admin while he is updating settings
+                if (user.IsAdmin && YasnoBot.IsInMaintenanceMode) continue;
+
                 await notifyService.Notify(user.Id, message);
             }
             catch (Exception e)

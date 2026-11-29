@@ -1,4 +1,5 @@
-﻿using Base.Extensions;
+﻿using Base.DTOs.Schedule;
+using Base.Extensions;
 using Base.Interfaces;
 using Microsoft.Data.Sqlite;
 using MoreLinq;
@@ -10,6 +11,8 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
     private static string DatabaseFileName => $"{AppDomain.CurrentDomain.BaseDirectory}/DB.db";
     private static string ConnectionString => $"Data Source={DatabaseFileName}; Cache=Shared";
 
+    public string DbFile => DatabaseFileName;
+
     private static SqliteConnection _connection;
     private SqliteConnection Connection
     {
@@ -20,12 +23,12 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
                 _connection = new SqliteConnection(ConnectionString);
                 _connection.Open();
 
-                var newVersion = 1;
+                var newVersion = 2;
                 var currentVersion = GetValue("PRAGMA user_version;").ToInt();
                 if (currentVersion != newVersion)
                 {
                     var createTablesCommand = @$"
-                        CREATE TABLE IF NOT EXISTS Users (ID Number PRIMARY KEY, Notify INTEGER);
+                        CREATE TABLE IF NOT EXISTS Users (ID Number PRIMARY KEY, NAME TEXT, Notify INTEGER, IsAdmin INTEGER);
                         CREATE TABLE IF NOT EXISTS History (DateTime TEXT PRIMARY KEY, Status INTEGER);
                         CREATE TABLE IF NOT EXISTS Data (Key TEXT PRIMARY KEY, Value TEXT);
                         CREATE TABLE IF NOT EXISTS Settings (Key TEXT PRIMARY KEY, Value TEXT);
@@ -48,6 +51,18 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
             void Migrate()
             {
                 // Implement migration logic here if needed
+
+                var status = Status.PowerOn;
+                var today = DateTime.Today;
+                var dateTime = new DateTime(today.Year, 1, 1).ToString("yyyy-MM-dd HH:mm:ss");
+
+                Execute(@$"
+BEGIN TRANSACTION;
+UPDATE Settings SET Key = '{Constants.IPs}' WHERE Key = 'IP';
+INSERT INTO History (DateTime, Status) VALUES ('{dateTime}', {(int)status});
+ALTER TABLE Users ADD COLUMN Name TEXT DEFAULT '';
+ALTER TABLE Users ADD COLUMN IsAdmin INTEGER DEFAULT 0;
+COMMIT;");
             }
 
             return _connection;

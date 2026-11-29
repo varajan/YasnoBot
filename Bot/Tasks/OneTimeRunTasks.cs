@@ -1,6 +1,7 @@
 ﻿using Base.Interfaces;
+using Bot.Texts;
 
-namespace Bot;
+namespace Bot.Tasks;
 
 public class OneTimeRunTasks(ILogger logger, INotifyService notifyService, IUserRepository userRepository, IHistoryService historyService, IScheduleService scheduleService)
     : NotificationTasks(logger, notifyService, userRepository)

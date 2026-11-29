@@ -10,7 +10,7 @@ public class StatusService(ILogger logger) : IStatusService
     {
         var settings = ServicesProvider.Get<ISettings>();
         var areHostsUp = false;
-        var targetIPs = settings.Get("IP").Split(',').Select(m => m.Trim());
+        var targetIPs = settings.Get(Constants.IPs).Split(',').Select(m => m.Trim());
 
         for (var i = 1; i <= 3; i++)
         {

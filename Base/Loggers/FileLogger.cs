@@ -8,6 +8,8 @@ public class FileLogger : ILogger
     private static string LogDir => $"{AppDomain.CurrentDomain.BaseDirectory}/Logs";
     private static string LogFile => $"{LogDir}/{DateTime.Today:yyyy-MM-dd}.txt";
 
+    public string TodayLog => LogFile;
+
     public string TopLogs
     {
         get
