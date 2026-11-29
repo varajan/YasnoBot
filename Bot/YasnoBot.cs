@@ -202,10 +202,8 @@ public class YasnoBot
             case Terms.IPs:
                 BotStateService.SetMaintenanceMode(message);
 
-                var settingKey = SetupBot.GetSettingKey(message);
-                var maintenanceMessage = messages.GetSettingMessage(Settings, settingKey, message);
-                var maintenanceButtons = new List<List<string>> { new() { Terms.Update, Terms.GoBack } };
-                await NotifyService.NotifyWithButtons(user.Id, maintenanceMessage, maintenanceButtons);
+                var maintenanceMessage = string.Format(Terms.NewSettingQuestion, BotStateService.GetMaintenanceMode());
+                await NotifyService.NotifyWithButtons(user.Id, maintenanceMessage, Terms.GoBack);
                 return;
 
             case Terms.GoBack:
@@ -262,8 +260,7 @@ public class YasnoBot
 
         if (message == Terms.GoBack)
         {
-            BotStateService.SetMaintenanceMode(string.Empty);
-            await HandleUserCommand(user, string.Empty);
+            await SetupBot.QuitMaintenanceMode(user);
             return;
         }
 
@@ -275,6 +272,7 @@ public class YasnoBot
         else
         {
             await NotifyService.Notify(user.Id, Terms.InvalidData);
+            await SetupBot.QuitMaintenanceMode(user);
             return;
         }
 

@@ -103,10 +103,9 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
         await NotifyService.Notify(user.Id, Terms.WellcomeAdminMessage);
 
         var cities = await ScheduleService.GetCities(WaitTimeout);
+        var question = string.Format(Terms.NewSettingQuestion, Terms.City);
 
-        await NotifyService.NotifyWithButtons(
-            user.Id, Terms.City, cities.ToArray());
-
+        await NotifyService.NotifyWithButtons(user.Id, question, cities.ToArray());
         BotStateService.SetMaintenanceMode(SetupCity);
     }
 
@@ -119,10 +118,10 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
         }
 
         var dsoses = await ScheduleService.GetDsoses(WaitTimeout);
+        var question = string.Format(Terms.NewSettingQuestion, Terms.Dsos);
 
         await NotifyService.Notify(user.Id, Terms.Done);
-        await NotifyService.NotifyWithButtons(
-            user.Id, Terms.Dsos, dsoses.ToArray());
+        await NotifyService.NotifyWithButtons(user.Id, question, dsoses.ToArray());
 
         BotStateService.SetMaintenanceMode(SetupDsos);
     }
@@ -136,16 +135,15 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
         }
 
         var houses = await ScheduleService.GetHouses(WaitTimeout);
+        var question = string.Format(Terms.NewSettingQuestion, Terms.House);
 
         await NotifyService.Notify(user.Id, Terms.Done);
-        await NotifyService.NotifyWithButtons(
-            user.Id, Terms.House, houses.ToArray());
+        await NotifyService.NotifyWithButtons(user.Id, question, houses.ToArray());
 
         BotStateService.SetMaintenanceMode(SetupHouse);
     }
 
-    private async Task HandleSetupStep(
-        UserDto user, string message, string setting, string nextStep)
+    private async Task HandleSetupStep(UserDto user, string message, string setting, string nextStep)
     {
         if (!await SaveIfValid(setting, message))
         {
@@ -159,10 +157,11 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
         {
             SetupStreet => Terms.Street,
             SetupIPs => Terms.IPs,
-            _ => string.Empty
+            _ => throw new InvalidOperationException(nextStep)
         };
+        var question = string.Format(Terms.NewSettingQuestion, nextMessage);
 
-        await NotifyService.NotifyWithoutButtons(user.Id, nextMessage);
+        await NotifyService.NotifyWithoutButtons(user.Id, question);
 
         BotStateService.SetMaintenanceMode(nextStep);
     }
@@ -181,16 +180,17 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
             Settings.Set(GetSettingKey(Terms.IPs), "8.8.8.8");
         }
 
-        await CompleteSetup(user);
+        await QuitMaintenanceMode(user);
     }
 
     private async Task RetrySetup(UserDto user, string setting)
     {
+        var message = string.Format(Terms.NewSettingQuestion, setting);
         await NotifyService.Notify(user.Id, Terms.InvalidData);
-        await NotifyService.Notify(user.Id, setting);
+        await NotifyService.Notify(user.Id, message);
     }
 
-    private async Task CompleteSetup(UserDto user)
+    public async Task QuitMaintenanceMode(UserDto user)
     {
         BotStateService.SetMaintenanceMode(string.Empty);
         await HandleUserCommand(user, string.Empty);

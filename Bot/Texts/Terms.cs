@@ -11,7 +11,7 @@ public class Terms
     public const string NoSettings = $"{Icons.Warning} Немає доступних налаштувань";
     public const string NewSettingQuestion = $"{{0}}. Яке нове значення?";
     public const string InvalidData = "Некоректне значення";
-    public const string CanDoLater = "Можете зробити це пізніше";
+    public const string CanDoLater = "Можете зробити це пізніше у Налаштуваннях";
 
 
     public const string City = $"{Icons.City} Місто";
