@@ -58,6 +58,7 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
 
                 Execute(@$"
 BEGIN TRANSACTION;
+UPDATE Settings SET Key = '{Constants.IPs}' WHERE Key = 'IP';
 INSERT INTO History (DateTime, Status) VALUES ('{dateTime}', {(int)status});
 ALTER TABLE Users ADD COLUMN Name TEXT DEFAULT '';
 ALTER TABLE Users ADD COLUMN IsAdmin INTEGER DEFAULT 0;

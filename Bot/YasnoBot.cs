@@ -70,10 +70,9 @@ public class YasnoBot
         {
             var pattern = @"^\d{10}:[a-zA-Z0-9-_]{35}$";
             var botIdTxtFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BotID.txt");
-            //var envVariableToken = Environment.GetEnvironmentVariable("YASNO_BOT_TOKEN").NullIfEmpty();
+            var envVariableToken = Environment.GetEnvironmentVariable("YASNO_BOT_TOKEN").NullIfEmpty();
             var fileToken = File.Exists(botIdTxtFile) ? File.ReadAllLines(botIdTxtFile).FirstOrDefault(x => !string.IsNullOrEmpty(x)) : null;
-            var token = fileToken;
-            //var token = envVariableToken ?? fileToken;
+            var token = envVariableToken ?? fileToken;
 
             if (string.IsNullOrEmpty(token) || !Regex.IsMatch(token, pattern))
             {
