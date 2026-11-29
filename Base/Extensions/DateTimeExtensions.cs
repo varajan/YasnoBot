@@ -28,6 +28,12 @@ public static class DateTimeExtensions
         return parts.Count > 0 ? string.Join(", ", parts) : "менше хвилини";
     }
 
+    public static DateOnly GetCurrentWeekStart(this DateOnly referenceDate)
+    {
+        var diff = ((int)referenceDate.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+        return referenceDate.AddDays(-diff);
+    }
+
     private static string GetDeclension(int number, string form1, string form2, string form5)
     {
         int n = Math.Abs(number) % 100;

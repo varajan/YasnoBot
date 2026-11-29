@@ -29,6 +29,13 @@ public class Terms
     public const string Today = $"{Icons.Calendar} Сьогодні";
     public const string Tomorrow = $"{Icons.Calendar} Завтра";
     public const string Statistics = $"{Icons.Calendar} Статистика";
+    public const string Yesterday = $"{Icons.Calendar} Вчора";
+    public const string ThisWeek = $"{Icons.Calendar} Цей тиждень";
+    public const string PrevWeek = $"{Icons.Calendar} Минулий тиждень";
+    public const string ThisMonth = $"{Icons.Calendar} Цей місяць";
+    public const string PrevMonth = $"{Icons.Calendar} Минулий місяць";
+    public const string ThisYear = $"{Icons.Calendar} Цей рік";
+    public const string StatisticsMessage = "За цей період світло було {2:0.00}% часу{3}{0:0.0} годин зі світлом{3}{1:0.0} годин без.";
 
     public const string NoScheduleAvailable = "Розклад відсутній";
     public const string ExpectedAt = "Очікувалось о ";

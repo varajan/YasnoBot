@@ -7,6 +7,12 @@ namespace Bot.Texts;
 
 public class Messages(IHistoryService historyService, IScheduleService scheduleService)
 {
+    public string GetStatisticsMessage(double timeOn, double timeOff)
+    {
+        var ratio = timeOn * 100 / (timeOn + timeOff);
+        return string.Format(Terms.StatisticsMessage, timeOn, timeOff, ratio, Environment.NewLine);
+    }
+
     public string GetVersionMessage()
     {
         var versionPath = Path.Combine(AppContext.BaseDirectory, "version.txt");

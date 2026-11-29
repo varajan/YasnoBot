@@ -1,5 +1,6 @@
 ﻿using Base;
 using Base.DTOs;
+using Base.Extensions;
 using Base.Interfaces;
 using Bot.Tasks;
 using Bot.Texts;
@@ -145,6 +146,11 @@ public class YasnoBot
                 await HandleMaintenanceMessage(user, message.Text);
                 return;
             }
+            else if (IsInStatisticsStage(user))
+            {
+                await HandleStatisticsCommand(user, message.Text);
+                return;
+            }
             else
             {
                 await HandleUserCommand(user, message.Text);
@@ -165,6 +171,12 @@ public class YasnoBot
             var maintenanceMode = BotStateService.GetMaintenanceMode();
             return string.IsNullOrEmpty(maintenanceMode);
         }
+    }
+
+    public static bool IsInStatisticsStage(UserDto user)
+    {
+        var stage = BotStateService.GetUserStage(user.Id);
+        return string.IsNullOrEmpty(stage) == false;
     }
 
     private static async Task HandleAdminCommand(UserDto user, string message)
@@ -250,6 +262,58 @@ public class YasnoBot
         }
     }
 
+    private static async Task HandleStatisticsCommand(UserDto user, string message)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var thisWeekStart = today.GetCurrentWeekStart();
+        var prevWeekStart = thisWeekStart.AddDays(-7);
+        var prevWeekEnd = thisWeekStart.AddDays(-1);
+        var thisMonthStart = new DateOnly(today.Year, today.Month, 1);
+        var prevMonthStart = thisMonthStart.AddMonths(-1);
+        var prevMonthEnd = thisMonthStart.AddDays(-1);
+        var thisYearStart = new DateOnly(today.Year, 1, 1);
+
+        var messages = new Messages(HistoryService, ScheduleService);
+        (double timeOn, double timeOff) statistics;
+
+        switch (message)
+        {
+            case Terms.GoBack:
+                BotStateService.SetUserStage(user.Id, string.Empty);
+                return;
+
+            case Terms.Yesterday:
+                statistics = HistoryService.GetStatistics(today.AddDays(-1), today.AddDays(-1));
+                break;
+
+            case Terms.ThisWeek:
+                statistics = HistoryService.GetStatistics(thisWeekStart, today);
+                break;
+
+            case Terms.PrevWeek:
+                statistics = HistoryService.GetStatistics(prevWeekStart, prevWeekEnd);
+                break;
+
+            case Terms.ThisMonth:
+                statistics = HistoryService.GetStatistics(thisMonthStart, today);
+                break;
+
+            case Terms.PrevMonth:
+                statistics = HistoryService.GetStatistics(prevMonthStart, prevMonthEnd);
+                break;
+
+            case Terms.ThisYear:
+                statistics = HistoryService.GetStatistics(thisYearStart, today);
+                break;
+
+            default:
+                return;
+        }
+
+        var reply = messages.GetStatisticsMessage(statistics.timeOn, statistics.timeOff);
+        await NotifyService.Notify(user.Id, reply);
+    }
+
     private static async Task HandleUserCommand(UserDto user, string message)
     {
         var replyMessage = Terms.NotificationsOn;
@@ -274,6 +338,19 @@ public class YasnoBot
             case Terms.Tomorrow:
                 replyMessage = messages.GetScheduleMessage(message == Terms.Today) ?? Terms.NoDataAvailable;
                 break;
+
+            case Terms.Statistics:
+                var statisticsButtons = new List<List<string>>
+                {
+                    new() { Terms.ThisWeek, Terms.PrevWeek },
+                    new() { Terms.ThisMonth, Terms.ThisMonth },
+                    new() { Terms.Yesterday, Terms.ThisYear },
+                    new() { Terms.GoBack },
+                };
+
+                BotStateService.SetUserStage(user.Id, Terms.Statistics);
+                await NotifyService.NotifyWithButtons(user.Id, Terms.Statistics, statisticsButtons);
+                return;
         }
 
         var buttons = new List<List<string>>
