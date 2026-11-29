@@ -89,7 +89,7 @@ public class Messages(IHistoryService historyService, IScheduleService scheduleS
             GetSettingMessage(settings, Constants.DSOS, Terms.Dsos),
             GetSettingMessage(settings, Constants.STREET, Terms.Street),
             GetSettingMessage(settings, Constants.HOUSE, Terms.House),
-            GetSettingMessage(settings, Constants.IPS, Terms.IPs)
+            GetSettingMessage(settings, Constants.IPs, Terms.IPs)
         };
 
         return string.Join("\n", allSettings);
@@ -100,9 +100,4 @@ public class Messages(IHistoryService historyService, IScheduleService scheduleS
         var value = settings.Get(key);
         return $"{name}: {(string.IsNullOrEmpty(value) ? Terms.NoDataAvailable : value)}";
     }
-
-    //public string GetAvaliableOptionsMessage(string key)
-    //{
-    //    scheduleService
-    //}
 }

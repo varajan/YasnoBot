@@ -202,7 +202,7 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
         Terms.Dsos => Constants.DSOS,
         Terms.Street => Constants.STREET,
         Terms.House => Constants.HOUSE,
-        Terms.IPs => Constants.IPS,
+        Terms.IPs => Constants.IPs,
     };
 
     private async Task<bool> ValidateUpdateSetting(string mode, string value)

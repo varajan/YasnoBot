@@ -6,5 +6,5 @@ public class Constants
     public const string DSOS = "DSOS";
     public const string STREET = "Street";
     public const string HOUSE = "House";
-    public const string IPS = "IPs";
+    public const string IPs = "IPs";
 }
