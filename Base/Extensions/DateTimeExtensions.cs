@@ -12,18 +12,59 @@ public static class DateTimeExtensions
 
     public static string GetTimeDifference(this DateTime dateFrom, DateTime? dateTo = null)
     {
-        TimeSpan diff = (dateFrom - (dateTo ?? DateTime.Now)).Duration();
+        var diff = (dateFrom - (dateTo ?? DateTime.Now)).Duration();
+        var totalHours = (int)diff.TotalHours;
+
+        var months = totalHours / (24 * 30);
+        var remainingAfterMonths = totalHours % (24 * 30);
+        var days = remainingAfterMonths / 24;
+        var hours = remainingAfterMonths % 24;
+        var minutes = diff.Minutes;
 
         var parts = new List<string>();
 
-        if (diff.Days > 0)
-            parts.Add($"{diff.Days} {GetDeclension(diff.Days, "день", "дні", "днів")}");
+        if (months > 0)
+            parts.Add($"{months} {GetDeclension(months, "місяць", "місяці", "місяців")}");
 
-        if (diff.Hours > 0)
-            parts.Add($"{diff.Hours} {GetDeclension(diff.Hours, "годину", "години", "годин")}");
+        if (days > 0)
+            parts.Add($"{days} {GetDeclension(days, "день", "дні", "днів")}");
 
-        if (diff.Minutes > 0)
-            parts.Add($"{diff.Minutes} {GetDeclension(diff.Minutes, "хвилину", "хвилини", "хвилин")}");
+        if (hours > 0)
+            parts.Add($"{hours} {GetDeclension(hours, "годину", "години", "годин")}");
+
+        if (minutes > 0)
+            parts.Add($"{minutes} {GetDeclension(minutes, "хвилину", "хвилини", "хвилин")}");
+
+        return parts.Count > 0 ? string.Join(", ", parts) : "менше хвилини";
+    }
+
+    public static string FormatHours(this double hours)
+    {
+        if (double.IsNaN(hours) || double.IsInfinity(hours) || hours <= 0)
+            return "менше хвилини";
+
+        var span = TimeSpan.FromHours(hours);
+        var totalHours = (int)span.TotalHours;
+        var minutes = span.Minutes;
+
+        var months = totalHours / (24 * 30);
+        var remainingAfterMonths = totalHours % (24 * 30);
+        var days = remainingAfterMonths / 24;
+        var remainingHours = remainingAfterMonths % 24;
+
+        var parts = new List<string>();
+
+        if (months > 0)
+            parts.Add($"{months} {GetDeclension(months, "місяць", "місяці", "місяців")}");
+
+        if (days > 0)
+            parts.Add($"{days} {GetDeclension(days, "день", "дні", "днів")}");
+
+        if (remainingHours > 0)
+            parts.Add($"{remainingHours} {GetDeclension(remainingHours, "годину", "години", "годин")}");
+
+        if (minutes > 0)
+            parts.Add($"{minutes} {GetDeclension(minutes, "хвилину", "хвилини", "хвилин")}");
 
         return parts.Count > 0 ? string.Join(", ", parts) : "менше хвилини";
     }

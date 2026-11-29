@@ -280,6 +280,7 @@ public class YasnoBot
         {
             case Terms.GoBack:
                 BotStateService.SetUserStage(user.Id, string.Empty);
+                await HandleUserCommand(user, string.Empty);
                 return;
 
             case Terms.Yesterday:
@@ -310,7 +311,7 @@ public class YasnoBot
                 return;
         }
 
-        var reply = messages.GetStatisticsMessage(statistics.timeOn, statistics.timeOff);
+        var reply = messages.GetStatisticsMessage(statistics.timeOn, statistics.timeOff, message);
         await NotifyService.Notify(user.Id, reply);
     }
 

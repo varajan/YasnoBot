@@ -7,10 +7,10 @@ namespace Bot.Texts;
 
 public class Messages(IHistoryService historyService, IScheduleService scheduleService)
 {
-    public string GetStatisticsMessage(double timeOn, double timeOff)
+    public string GetStatisticsMessage(double timeOn, double timeOff, string period)
     {
         var ratio = timeOn * 100 / (timeOn + timeOff);
-        return string.Format(Terms.StatisticsMessage, timeOn, timeOff, ratio, Environment.NewLine);
+        return string.Format(Terms.StatisticsMessage, timeOn.FormatHours(), timeOff.FormatHours(), ratio, Environment.NewLine, period);
     }
 
     public string GetVersionMessage()
