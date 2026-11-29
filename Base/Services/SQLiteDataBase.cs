@@ -25,7 +25,7 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
                 if (currentVersion != newVersion)
                 {
                     var createTablesCommand = @$"
-                        CREATE TABLE IF NOT EXISTS Users (ID Number PRIMARY KEY, Notify INTEGER, IsAdmin INTEGER);
+                        CREATE TABLE IF NOT EXISTS Users (ID Number PRIMARY KEY, NAME TEXT, Notify INTEGER, IsAdmin INTEGER);
                         CREATE TABLE IF NOT EXISTS History (DateTime TEXT PRIMARY KEY, Status INTEGER);
                         CREATE TABLE IF NOT EXISTS Data (Key TEXT PRIMARY KEY, Value TEXT);
                         CREATE TABLE IF NOT EXISTS Settings (Key TEXT PRIMARY KEY, Value TEXT);
@@ -51,17 +51,25 @@ public class SQLiteDataBase(ILogger logger) : IDataBase
 
                 Execute(@"
 BEGIN TRANSACTION;
+
 CREATE TABLE Users_Temp (ID Number PRIMARY KEY, Notify INTEGER);
 
 INSERT INTO Users_Temp (ID, Notify)
 SELECT ID, Notify FROM Users;
 
 DROP TABLE Users;
-CREATE TABLE Users (ID Number PRIMARY KEY, Notify INTEGER, IsAdmin INTEGER);
+CREATE TABLE Users (ID Number PRIMARY KEY, Name TEXT, Notify INTEGER, IsAdmin INTEGER);
 
-INSERT INTO Users (ID, Notify, IsAdmin)
-SELECT ID, Notify, CASE WHEN ID = (SELECT MIN(ID) FROM Users_Temp) THEN 1 ELSE 0 END FROM Users_Temp;
+INSERT INTO Users (ID, Name, Notify, IsAdmin)
+SELECT
+    ID,
+    '',
+    Notify,
+    CASE WHEN ID = (SELECT ID FROM Users_Temp ORDER BY rowid LIMIT 1)
+         THEN 1 ELSE 0 END
+FROM Users_Temp;
 DROP TABLE Users_Temp;
+
 COMMIT;");
             }
 
