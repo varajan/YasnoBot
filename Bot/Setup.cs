@@ -175,6 +175,7 @@ public class Setup(IBotStateService BotStateService, INotifyService NotifyServic
         var question = string.Format(Terms.NewSettingQuestion, nextMessage);
 
         await NotifyService.NotifyWithoutButtons(user.Id, question);
+        if (nextStep == Terms.IPs) await NotifyService.NotifyWithoutButtons(user.Id, Terms.IpDescriptionMessage);
 
         BotStateService.SetMaintenanceMode(nextStep);
     }

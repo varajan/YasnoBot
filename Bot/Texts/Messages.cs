@@ -71,7 +71,7 @@ public class Messages(IHistoryService historyService, IScheduleService scheduleS
         var currentSlot = schedule?.Today.Slots.LastOrDefault(s => s.Start < now) ??
                           schedule?.Tomorrow?.Slots.FirstOrDefault();
 
-        if (schedule?.Today.IsEmergence == true) return Terms.Unknown + Environment.NewLine + Terms.EmergencyBlackout;
+        if (schedule?.Today.IsEmergence == true) return Terms.AnyTime + Environment.NewLine + Terms.EmergencyBlackout;
 
         if (currentSlot is null) return Terms.Unknown;
 

@@ -11,7 +11,7 @@ public class Terms
     public const string NoSettings = $"{Icons.Warning} Немає доступних налаштувань";
     public const string NewSettingQuestion = $"{{0}}. Яке нове значення?";
     public const string InvalidData = "Некоректне значення";
-    public const string CanDoLater = "Можете зробити це пізніше у Налаштуваннях";
+    public const string CanDoLater = "Можеш зробити це пізніше у Налаштуваннях";
 
 
     public const string City = $"{Icons.City} Місто";
@@ -51,6 +51,10 @@ public class Terms
     public const string EmergencyBlackoutMessage = $"{Icons.Alert} Починаються аварійні відключення!";
     public const string NextBlackoutMessage = $"{Icons.BatteryEmpty} Наступне відключення через 5 хвилин";
 
+    public const string IpDescriptionMessage = @"IP-адреси потрібні боту, щоб визначати наявність електроенергії за доступністю пристроїв у домашній мережі.
+
+Використовуй пристрої, які працюють лише за наявності електроенергії, та закріпи за ними статичні IP-адреси.";
+
     public const string WellcomeAdminMessage = @"Вітаю!
 
 Ти адміністратор цього бота. Давай налаштуємо його роботу.
@@ -60,7 +64,6 @@ public class Terms
 Також додай IP-адреси кількох пристроїв у твоїй домашній мережі, які працюють лише за наявності електроенергії.
 
 Не забудь закріпити за ними статичні IP-адреси в налаштуваннях роутера. Це дозволить боту визначати, коли електроенергію вимкнули або відновили.";
-
 }
 
 public class Icons

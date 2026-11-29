@@ -213,6 +213,8 @@ public class YasnoBot
                 BotStateService.SetMaintenanceMode(message);
 
                 var maintenanceMessage = string.Format(Terms.NewSettingQuestion, BotStateService.GetMaintenanceMode());
+                if (message == Terms.IPs) await NotifyService.NotifyWithoutButtons(user.Id, Terms.IpDescriptionMessage);
+
                 await NotifyService.NotifyWithButtons(user.Id, maintenanceMessage, Terms.GoBack);
                 return;
 
