@@ -168,7 +168,7 @@ public class YasnoBot
         get
         {
             var maintenanceMode = BotStateService.GetMaintenanceMode();
-            return string.IsNullOrEmpty(maintenanceMode);
+            return !string.IsNullOrEmpty(maintenanceMode);
         }
     }
 
