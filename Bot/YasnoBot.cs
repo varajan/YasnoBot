@@ -140,7 +140,7 @@ public class YasnoBot
                 await HandleAdminCommand(user, message.Text);
                 return;
             }
-            else if (user.IsAdmin && !IsInMaintenanceMode)
+            else if (user.IsAdmin && IsInMaintenanceMode)
             {
                 await HandleMaintenanceMessage(user, message.Text);
                 return;
