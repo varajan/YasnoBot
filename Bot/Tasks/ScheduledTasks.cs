@@ -130,23 +130,28 @@ public class ScheduledTasks(
     }
 
     public async Task UpcomingBlackoutNotification()
+{
+    var currentState = historyService.GetLastRecord();
+    if (currentState?.Status == Status.Blackout) return;
+
+    var schedule = scheduleService.GetCurrent();
+    if (schedule is null || schedule.Today.Slots.Length == 0) return;
+
+    var now = new TimeOnly(DateTime.Now.Hour, DateTime.Now.Minute);
+    var in5minutes = now.AddMinutes(5);
+    var currentSlot = schedule.Today.Slots.Last(s => s.Start < now);
+
+    var notificationKey = new { Date = DateTime.Today, Slot = currentSlot };
+
+    if (currentSlot?.Status == Status.PowerOn
+        && currentSlot.End < in5minutes
+        && !botStateService.HasBeenNotified(notificationKey))
     {
-        var currentState = historyService.GetLastRecord();
-        if (currentState?.Status == Status.Blackout) return;
-
-        var schedule = scheduleService.GetCurrent();
-        if (schedule is null || schedule.Today.Slots.Length == 0) return;
-
-        var now = new TimeOnly(DateTime.Now.Hour, DateTime.Now.Minute);
-        var in5minutes = now.AddMinutes(5);
-        var currentSlot = schedule is null ? default : schedule.Today.Slots.Last(s => s.Start < now);
-        if (currentSlot?.Status == Status.PowerOn && currentSlot.End < in5minutes && !botStateService.HasBeenNotified(currentSlot))
-        {
-            logger.Log("Next blackout is in 5 minutes");
-            await NotifyUsers(Terms.NextBlackoutMessage);
-            botStateService.MarkAsNotified(currentSlot);
-        }
+        logger.Log("Next blackout is in 5 minutes");
+        await NotifyUsers(Terms.NextBlackoutMessage);
+        botStateService.MarkAsNotified(notificationKey);
     }
+}
 
     public async Task GetCurrentStatus()
     {
